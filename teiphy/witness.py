@@ -37,22 +37,6 @@ class Witness:
         self.date_range = tuple([None, None])
         for orig_date in xml.xpath(".//tei:origDate", namespaces={"tei": tei_ns}):
             date_range = [None, None]
-            # Try the @when attribute first; if it is set, then it accounts for both ends of the date range:
-            if orig_date.get("when") is not None:
-                date_range[0] = int(orig_date.get("when"))
-                date_range[1] = date_range[0]
-            # Failing that, try the @from and @to attributes:
-            elif orig_date.get("from") is not None or orig_date.get("to") is not None:
-                if orig_date.get("from") is not None or orig_date.get("to") is not None:
-                    date_range[0] = int(orig_date.get("from"))
-                if orig_date.get("to") is not None:
-                    date_range[1] = int(orig_date.get("to"))
-            # Failing that, try the @notBefore and @notAfter attributes:
-            elif orig_date.get("notBefore") is not None or orig_date.get("notAfter") is not None:
-                if orig_date.get("notBefore") is not None:
-                    date_range[0] = int(orig_date.get("notBefore"))
-                if orig_date.get("notAfter") is not None:
-                    date_range[1] = int(orig_date.get("notAfter"))
             # If, at this point, only one end of the date range is defined, then set the other end to match it:
             if date_range[0] is None and date_range[1] is not None:
                 date_range[0] = date_range[1]
