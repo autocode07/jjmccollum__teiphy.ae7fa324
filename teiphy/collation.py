@@ -780,7 +780,7 @@ class Collation:
         df = pd.DataFrame(matrix, index=reading_labels, columns=witness_labels)
         return df
 
-    def to_csv(self, file_addr: Union[Path, str], split_missing: bool = True, **kwargs):
+    def to_csv(self, file_addr: Union[Path, str], split_missing: bool=True, **kwargs):
         """Writes this Collation to a comma-separated value (CSV) file with the given address.
 
         If your witness IDs are numeric (e.g., Gregory-Aland numbers), then they will be written in full to the CSV file, but Excel will likely interpret them as numbers and truncate any leading zeroes!
@@ -790,9 +790,17 @@ class Collation:
             split_missing: An optional flag indicating whether or not to treat missing characters/variation units as having a contribution of 1 split over all states/readings; if False, then missing data is ignored (i.e., all states are 0). Default value is True.
             **kwargs: Keyword arguments for pandas.DataFrame.to_csv.
         """
-        # Convert the collation to a Pandas DataFrame first:
-        df = self.to_dataframe(split_missing)
-        return df.to_csv(file_addr, encoding="utf-8", **kwargs)
+        import pandas as pd
+        from pathlib import Path
+    
+        # Convert file_addr to Path object if it's a string
+        file_path = Path(file_addr)
+    
+        # Get the DataFrame representation of the collation
+        df = self.to_dataframe(split_missing=split_missing)
+    
+        # Write to CSV file
+        df.to_csv(file_path, **kwargs)
 
     def to_excel(self, file_addr: Union[Path, str], split_missing: bool = True):
         """Writes this Collation to an Excel (.xlsx) file with the given address.
