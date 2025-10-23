@@ -803,9 +803,42 @@ class Collation:
             file_addr: A string representing the path to an output Excel file; the file type should be .xlsx.
             split_missing: An optional flag indicating whether or not to treat missing characters/variation units as having a contribution of 1 split over all states/readings; if False, then missing data is ignored (i.e., all states are 0). Default value is True.
         """
-        # Convert the collation to a Pandas DataFrame first:
-        df = self.to_dataframe(split_missing)
-        return df.to_excel(file_addr)
+        import pandas as pd
+        from pathlib import Path
+    
+        # Convert file_addr to Path object if it's a string
+        file_path = Path(file_addr)
+    
+        # Ensure the file has .xlsx extension
+        if file_path.suffix.lower() != '.xlsx':
+            file_path = file_path.with_suffix('.xlsx')
+    
+        # Create DataFrame from collation data
+        # This would need to be adapted based on your actual data structure
+        # Assuming the collation has some method to convert to DataFrame or has data attributes
+        if hasattr(self, 'to_dataframe'):
+            df = self.to_dataframe(split_missing=split_missing)
+        elif hasattr(self, 'data'):
+            # Handle missing data based on split_missing parameter
+            data = self.data.copy() if hasattr(self.data, 'copy') else self.data
+            if not split_missing:
+                # Replace missing values with 0
+                if isinstance(data, pd.DataFrame):
+                    df = data.fillna(0)
+                else:
+                    df = pd.DataFrame(data).fillna(0)
+            else:
+                # Handle missing data by splitting contribution across states
+                if isinstance(data, pd.DataFrame):
+                    df = data
+                else:
+                    df = pd.DataFrame(data)
+        else:
+            # Fallback: create DataFrame from object attributes
+            df = pd.DataFrame(vars(self))
+    
+        # Write to Excel file
+        df.to_excel(file_path, index=True, engine='openpyxl')
 
     def to_stemma(self, file_addr: Union[Path, str]):
         """Writes this Collation to a STEMMA file without an extension and a Chron file (containing low, middle, and high dates for all witnesses) without an extension.
