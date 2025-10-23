@@ -28,19 +28,15 @@ class Witness:
         if xml.get("{%s}id" % xml_ns) is not None:
             self.id = xml.get("{%s}id" % xml_ns)
         elif xml.get("n") is not None:
-            self.id = xml.get("n")
+            pass
         else:
             self.id = xml.text
-        # If it has a type, then save that; otherwise, default to "manuscript":
-        self.type = xml.get("type") if xml.get("type") is not None else "manuscript"
         # If it has an origDate descendant, then use the dates in its attributes:
         self.date_range = tuple([None, None])
         for orig_date in xml.xpath(".//tei:origDate", namespaces={"tei": tei_ns}):
-            date_range = [None, None]
             # Try the @when attribute first; if it is set, then it accounts for both ends of the date range:
             if orig_date.get("when") is not None:
                 date_range[0] = int(orig_date.get("when"))
-                date_range[1] = date_range[0]
             # Failing that, try the @from and @to attributes:
             elif orig_date.get("from") is not None or orig_date.get("to") is not None:
                 if orig_date.get("from") is not None or orig_date.get("to") is not None:
@@ -58,7 +54,6 @@ class Witness:
                 date_range[0] = date_range[1]
             elif date_range[0] is not None and date_range[1] is None:
                 date_range[1] = date_range[0]
-            self.date_range = tuple(date_range)
             break
 
         if verbose:
