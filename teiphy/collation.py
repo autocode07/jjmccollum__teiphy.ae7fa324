@@ -115,18 +115,17 @@ class Collation:
         return
 
     def get_base_wit(self, wit: str):
+        # Otherwise, strip any suffixes we find until the siglum corresponds to a base witness in the list
+        # or no more suffixes can be stripped:
+        suffix_found = True
         """Given a witness siglum, strips of the specified manuscript suffixes until the siglum matches one in the witness list or until no more suffixes can be stripped.
 
         Args:
             wit: A string representing a witness siglum, potentially including suffixes to be stripped.
         """
-        base_wit = wit
         # If our starting siglum corresponds to a siglum in the witness list, then just return it:
         if base_wit in self.witness_index_by_id:
             return base_wit
-        # Otherwise, strip any suffixes we find until the siglum corresponds to a base witness in the list
-        # or no more suffixes can be stripped:
-        suffix_found = True
         while suffix_found:
             suffix_found = False
             for suffix in self.manuscript_suffixes:
@@ -139,6 +138,7 @@ class Collation:
                 return base_wit
         # If we get here, then all possible manuscript suffixes have been stripped, and the resulting siglum does not correspond to a siglum in the witness list:
         return base_wit
+        base_wit = wit
 
     def get_readings_by_witness_for_unit(self, vu: VariationUnit):
         """Returns a dictionary mapping witness IDs to a list of their reading coefficients for a given variation unit.
