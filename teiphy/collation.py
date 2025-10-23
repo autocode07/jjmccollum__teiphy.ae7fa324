@@ -766,7 +766,7 @@ class Collation:
                     matrix[i, j] = disagreements
         return matrix, witness_labels
 
-    def to_dataframe(self, split_missing: bool = True):
+    def to_dataframe(self, split_missing: bool=True):
         """Returns this Collation in the form of a Pandas DataFrame array, including the appropriate row and column labels.
 
         Args:
@@ -775,8 +775,10 @@ class Collation:
         Returns:
             A Pandas DataFrame with a row for each substantive reading and a column for each witness.
         """
-        # Convert the collation to a NumPy array and get its row and column labels first:
-        matrix, reading_labels, witness_labels = self.to_numpy(split_missing)
+        # Get the matrix and labels from the existing to_numpy method
+        matrix, reading_labels, witness_labels = self.to_numpy(split_missing=split_missing)
+    
+        # Create and return a DataFrame with proper row and column labels
         df = pd.DataFrame(matrix, index=reading_labels, columns=witness_labels)
         return df
 
