@@ -129,11 +129,6 @@ class Collation:
         suffix_found = True
         while suffix_found:
             suffix_found = False
-            for suffix in self.manuscript_suffixes:
-                if base_wit.endswith(suffix):
-                    suffix_found = True
-                    base_wit = base_wit[: -len(suffix)]
-                    break  # stop looking for other suffixes
             # If the siglum stripped of this suffix now corresponds to a siglum in the witness list, then return it:
             if base_wit in self.witness_index_by_id:
                 return base_wit
